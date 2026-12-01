@@ -56,13 +56,16 @@ pipeline {
         }
 
         stage('Deploy') {
+            when {
+                branch 'main'
+            }
             steps {
                 // Équivalent de when: manual
                 input message: 'Déployer en production ?', ok: 'Déployer'
                 echo "Déploiement depuis la branche ${env.BRANCH_NAME ?: env.GIT_BRANCH}..."
                 echo 'Déploiement simulé terminé.'
             }
-        
+        }
     }
 
     // ============================================================
