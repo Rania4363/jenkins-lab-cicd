@@ -55,33 +55,46 @@ pipeline {
             }
         }
 
+        // Équivalent de parallel:matrix de GitLab
         stage('Test Matrix') {
             parallel {
                 stage('Python 3.10') {
                     agent {
-                        docker { image 'python:3.10'; reuseNode true }
+                        docker {
+                            image 'python:3.10'
+                            reuseNode true
+                        }
                     }
                     steps {
-                        sh 'pip install -r requirements.txt'
-                        sh 'pytest test_app.py -q'
+                        sh 'python -m venv .venv-py310'
+                        sh '.venv-py310/bin/pip install -r requirements.txt'
+                        sh '.venv-py310/bin/pytest test_app.py -q'
                     }
                 }
                 stage('Python 3.11') {
                     agent {
-                        docker { image 'python:3.11'; reuseNode true }
+                        docker {
+                            image 'python:3.11'
+                            reuseNode true
+                        }
                     }
                     steps {
-                        sh 'pip install -r requirements.txt'
-                        sh 'pytest test_app.py -q'
+                        sh 'python -m venv .venv-py311'
+                        sh '.venv-py311/bin/pip install -r requirements.txt'
+                        sh '.venv-py311/bin/pytest test_app.py -q'
                     }
                 }
                 stage('Python 3.12') {
                     agent {
-                        docker { image 'python:3.12'; reuseNode true }
+                        docker {
+                            image 'python:3.12'
+                            reuseNode true
+                        }
                     }
                     steps {
-                        sh 'pip install -r requirements.txt'
-                        sh 'pytest test_app.py -q'
+                        sh 'python -m venv .venv-py312'
+                        sh '.venv-py312/bin/pip install -r requirements.txt'
+                        sh '.venv-py312/bin/pytest test_app.py -q'
                     }
                 }
             }
