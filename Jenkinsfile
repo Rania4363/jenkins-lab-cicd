@@ -56,11 +56,15 @@ pipeline {
         }
 
         stage('Deploy') {
+            // Équivalent du workflow GitLab : ne pas lancer sur les branches
+            // différentes de main, sauf si c'est une PR (merge request)
             when {
-                branch 'main'
+                anyOf {
+                    branch 'main'
+                    changeRequest()
+                }
             }
             steps {
-                // Équivalent de when: manual
                 input message: 'Déployer en production ?', ok: 'Déployer'
                 echo "Déploiement depuis la branche ${env.BRANCH_NAME ?: env.GIT_BRANCH}..."
                 echo 'Déploiement simulé terminé.'
