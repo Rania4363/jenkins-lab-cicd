@@ -25,7 +25,7 @@ pipeline {
                 echo 'Compilation du code Python...'
                 sh 'python3 -m compileall app.py'
                 echo "Build = ${env.BUILD_NUMBER}"
-                echo "Branche = ${env.GIT_BRANCH ?: 'inconnue'}"
+                echo "Branche = ${env.BRANCH_NAME ?: env.GIT_BRANCH}"
                 echo "Commit = ${env.GIT_COMMIT?.take(8) ?: 'inconnu'}"
                 echo 'Build terminé.'
             }
@@ -34,27 +34,16 @@ pipeline {
         stage('Lint') {
             steps {
                 echo 'Vérification du style avec flake8...'
-
-                // 1. Créer l'environnement virtuel
                 sh 'python3 -m venv .venv'
-
-                // 2. Installer flake8
                 sh '.venv/bin/pip install flake8'
-
-                // 3. Utiliser le flake8 du venv
                 sh '.venv/bin/flake8 app.py test_app.py --max-line-length=100'
             }
         }
 
         stage('Test') {
             steps {
-                // 1. Créer l'environnement virtuel
                 sh 'python3 -m venv .venv'
-
-                // 2. Installer les dépendances DANS le venv
                 sh '.venv/bin/pip install -r requirements.txt --cache-dir $PIP_CACHE_DIR'
-
-                // 3. Exécution des tests avec pytest
                 echo 'Exécution des tests avec pytest…'
                 sh '.venv/bin/pytest test_app.py -v --junitxml=report.xml --cov=app --cov-report=term'
             }
@@ -67,8 +56,13 @@ pipeline {
         }
 
         stage('Deploy') {
+            when {
+                branch 'main'
+            }
             steps {
-                echo "Déploiement depuis la branche ${env.GIT_BRANCH ?: 'inconnue'}..."
+                // Équivalent de when: manual
+                input message: 'Déployer en production ?', ok: 'Déployer'
+                echo "Déploiement depuis la branche ${env.BRANCH_NAME ?: env.GIT_BRANCH}..."
                 echo 'Déploiement simulé terminé.'
             }
         }
