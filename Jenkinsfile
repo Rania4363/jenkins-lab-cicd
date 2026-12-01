@@ -100,6 +100,15 @@ pipeline {
             }
         }
 
+        // Équivalent du runner self-hosted de GitLab
+        stage('Runner-job') {
+            agent { label 'ubuntu' }
+            steps {
+                echo "Cette tâche s'exécute sur le runner self-hosted"
+                echo "Noeud = ${env.NODE_NAME}"
+            }
+        }
+
         stage('Deploy') {
             when {
                 anyOf {
